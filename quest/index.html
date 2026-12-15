@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квест-игра «Пусконаладка»</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #222;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .description {
+            text-align: center;
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #2c3e50;
+            color: #fff;
+            font-weight: bold;
+        }
+        td:first-child {
+            text-align: left;
+            font-weight: bold;
+            background-color: #f1f1f1;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        tbody tr:hover {
+            background-color: #eaf2ff;
+        }
+        /* Ячейка суммы */
+        .total {
+            font-weight: bold;
+            background-color: #e8f5e9;
+            font-size: 1.05em;
+        }
+        /* Подсветка первых трёх мест */
+        tbody tr.place-1 td:first-child { background-color: #ffe082; }
+        tbody tr.place-2 td:first-child { background-color: #e0e0e0; }
+        tbody tr.place-3 td:first-child { background-color: #ffcc80; }
+        @media (max-width: 700px) {
+            table {
+                font-size: 0.9em;
+            }
+            th, td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Квест-игра «Пусконаладка»</h1>
+    <p class="description">Промежуточные результаты прохождения станций участниками.</p>
+
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>Группа</th>
+                <th>1 станция</th>
+                <th>2 станция</th>
+                <th>3 станция</th>
+                <th>Онлайн-станция</th>
+                <th>Сумма баллов</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!--
+                Чтобы обновить результаты, просто впишите числа в ячейки
+                с классом "score". Ячейка "total" заполнится автоматически,
+                а строки отсортируются по убыванию суммы баллов.
+                Пустая ячейка score считается за 0.
+            -->
+            <tr>
+                <td>6-85</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>6-86</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>6-84</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>6-83</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>6-82</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>5-37</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td5-36</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>1-ЧС</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+            <tr>
+                <td>2-ЧС</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="score">0</td>
+                <td class="total"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tbody = document.querySelector('#resultsTable tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            // 1. Считаем сумму для каждой строки и запоминаем исходный порядок
+            const data = rows.map(function (row, index) {
+                let sum = 0;
+                row.querySelectorAll('td.score').forEach(function (cell) {
+                    const val = parseFloat(cell.textContent.trim());
+                    if (!isNaN(val)) {
+                        sum += val;
+                    }
+                });
+                row.querySelector('td.total').textContent = sum;
+                return { row: row, sum: sum, originalIndex: index };
+            });
+
+            // 2. Сортируем по убыванию суммы; при равенстве — по исходному порядку
+            data.sort(function (a, b) {
+                if (b.sum !== a.sum) return b.sum - a.sum;
+                return a.originalIndex - b.originalIndex;
+            });
+
+            // 3. Переставляем строки в DOM и подсвечиваем первые три места
+            data.forEach(function (item, i) {
+                tbody.appendChild(item.row);
+                item.row.classList.remove('place-1', 'place-2', 'place-3');
+                if (i === 0) item.row.classList.add('place-1');
+                if (i === 1) item.row.classList.add('place-2');
+                if (i === 2) item.row.classList.add('place-3');
+            });
+        });
+    </script>
+
+</body>
+</html>
