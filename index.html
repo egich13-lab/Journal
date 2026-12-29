@@ -233,9 +233,7 @@
     <div class="content-section" id="sectionAbsences">
         <div class="month-selector-container">
             <label for="absenceMonthSelect">Выберите месяц:</label>
-            <select id="absenceMonthSelect">
-                <option value="2026-11">Ноябрь 2026</option>
-            </select>
+            <select id="absenceMonthSelect"></select>
         </div>
         
         <div id="absencesContent"></div>
@@ -262,12 +260,38 @@
     const absencesContent = document.getElementById('absencesContent');
     const absenceMonthSelect = document.getElementById('absenceMonthSelect');
 
+    const MONTH_NAMES = [
+        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    ];
+
+    function monthLabel(monthKey) {
+        const [year, month] = monthKey.split('-').map(Number);
+        return `${MONTH_NAMES[month]} ${year}`;
+    }
+
+    function monthNameOnly(monthKey) {
+        const [, month] = monthKey.split('-').map(Number);
+        return MONTH_NAMES[month].toLowerCase();
+    }
+
+    // Заполняем список учеников
     studentsData.forEach((student, index) => {
         const option = document.createElement('option');
         option.value = index;
         option.textContent = student.name;
         select.appendChild(option);
     });
+
+    // Заполняем список месяцев из absencesData
+    Object.keys(absencesData)
+        .sort()
+        .forEach(monthKey => {
+            const option = document.createElement('option');
+            option.value = monthKey;
+            option.textContent = monthLabel(monthKey);
+            absenceMonthSelect.appendChild(option);
+        });
 
     function renderAbsences(studentName, monthKey) {
         absencesContent.innerHTML = '';
@@ -344,6 +368,8 @@
                 <ul class="absence-list">
         `;
 
+        const monthName = monthNameOnly(monthKey);
+
         absencesList.forEach(item => {
             const reasonClass = item.reason === 'н' ? 'reason-н' : 'reason-other';
             let reasonText = item.reason;
@@ -355,12 +381,11 @@
             else if (item.reason === 'пр') reasonText = 'Приказ';
             else if (item.reason === 'в') reasonText = 'Вождение';
             
-            let monthName = "Ноябрь"; 
             let hoursStr = item.hoursCount === 1 ? '1 час' : '2 часа';
 
             html += `
                 <li>
-                    <span class="absence-date">${item.day} ${monthName.toLowerCase()}</span>
+                    <span class="absence-date">${item.day} ${monthName}</span>
                     <span class="absence-subject">${item.subject} (${hoursStr})</span>
                     <span class="absence-reason ${reasonClass}">${reasonText}</span>
                 </li>
